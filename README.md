@@ -12,7 +12,7 @@ I built a small office network in Cisco Packet Tracer to practise VLANs, routing
 
 ## 1. Network design
 
-I used one router, one Cisco 2960 Layer 2 switch and six PCs.
+I used a Cisco 2911 router, a Cisco 2960 Layer 2 switch and six PCs. The router connects to switch port Fa0/24 through its GigabitEthernet0/0 interface.
 
 ```mermaid
 flowchart TD
@@ -32,7 +32,7 @@ flowchart TD
 
 ## 2. VLANs and switch ports
 
-I created three VLANs and assigned two access ports to each department.
+I created three VLANs and assigned two access ports to each department. During configuration, I entered `switch port mode access` incorrectly, then corrected it to `switchport mode access`.
 
 [View VLAN creation (page 2)](Netzwerkprojekt%20Abdullahi%20Nadir%20Mohamed.pdf#page=2) · [View switch port assignment (page 3)](Netzwerkprojekt%20Abdullahi%20Nadir%20Mohamed.pdf#page=3)
 
@@ -50,6 +50,14 @@ I created separate DHCP pools for each VLAN and enabled DHCP on the client PCs.
 
 ### DHCP verification
 
+| Client | VLAN | Assigned IP address | Default gateway |
+|---|---|---|---|
+| PC1 | 10 – Management | 192.168.10.11 | 192.168.10.1 |
+| PC3 | 20 – Staff | 192.168.20.11 | 192.168.20.1 |
+| PC6 | 30 – Guests | 192.168.30.3 | 192.168.30.1 |
+
+All three screenshots show successful DHCP requests. DNS is not configured in this lab.
+
 [Management and Staff clients (page 6)](Netzwerkprojekt%20Abdullahi%20Nadir%20Mohamed.pdf#page=6) · [Guest client (page 7)](Netzwerkprojekt%20Abdullahi%20Nadir%20Mohamed.pdf#page=7)
 
 ## 5. Verification
@@ -60,13 +68,13 @@ I checked representative client IP addresses using `ipconfig` to confirm that th
 
 ### Ping test
 
-I tested communication between PC1 (Management, VLAN 10) and PC6 (Guests, VLAN 30). The ping results showed successful replies.
+I tested communication between PC1 (Management, VLAN 10) and PC6 (Guests, VLAN 30). The first test from PC1 showed one lost packet out of four. I repeated the test and received all four replies. The reverse test from PC6 to PC1 also returned four replies (0% packet loss).
 
 [View ping test (page 9)](Netzwerkprojekt%20Abdullahi%20Nadir%20Mohamed.pdf#page=9)
 
 ### Packet Tracer Simulation Mode
 
-I sent an ICMP packet from PC1 to PC5 and followed it through the switch and router. The simulation recorded a successful result.
+I sent an ICMP packet from PC1 to PC5 and followed it through the switch and router. The simulation showed the packet travelling from PC1 through Switch0, Router0 and Switch0 again to PC5. The final ICMP status was Successful.
 
 [View packet path (page 10)](Netzwerkprojekt%20Abdullahi%20Nadir%20Mohamed.pdf#page=10) · [View successful simulation (page 11)](Netzwerkprojekt%20Abdullahi%20Nadir%20Mohamed.pdf#page=11)
 
@@ -74,4 +82,4 @@ I sent an ICMP packet from PC1 to PC5 and followed it through the switch and rou
 
 I practised switching, routing, DHCP and network troubleshooting. VLANs separate broadcast domains but do not automatically block routed traffic. A future improvement is to configure ACLs to restrict Guest access to internal networks.
 
-This is a personal practice lab.
+This is a personal practice lab, not a production network or a claim of CCNA certification.
