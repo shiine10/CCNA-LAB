@@ -6,21 +6,15 @@ Master of Cybersecurity (2022–2024), Üsküdar University, Istanbul
 
 ## Project overview
 
-I built a small office network in Cisco Packet Tracer to practise VLANs, routing and automatic IP address assignment.
+I built a small office network in Cisco Packet Tracer to practise network segmentation, inter-VLAN routing and automatic IP address assignment. I also tested connectivity and followed packets through the network.
+
+**Tools:** Cisco Packet Tracer, Cisco IOS CLI, ping, ipconfig and Simulation Mode.
 
 [Download the Packet Tracer lab](Network%20Configuration%20vlans%20and%20DHCP.pkt)
 
-## 1. Network design
+## 1. Network topology and IP plan
 
-I used a Cisco 2911 router, a Cisco 2960 Layer 2 switch and six PCs. The router connects to switch port Fa0/24 through its GigabitEthernet0/0 interface.
-
-```mermaid
-flowchart TD
- R["Router – routing and DHCP"] ---|"802.1Q trunk"| S["Cisco 2960 switch"]
- S --- M["VLAN 10 – Management: PC1, PC2"]
- S --- T["VLAN 20 – Staff: PC3, PC4"]
- S --- G["VLAN 30 – Guests: PC5, PC6"]
-```
+I used a Cisco 2911 router, a Cisco 2960 Layer 2 switch and six PCs. The router's G0/0 interface connects to switch port Fa0/24.
 
 | VLAN | Department | Network | Gateway | Access ports |
 |---|---|---|---|---|
@@ -28,58 +22,102 @@ flowchart TD
 | 20 | Staff | 192.168.20.0/24 | 192.168.20.1 | Fa0/3–4 |
 | 30 | Guests | 192.168.30.0/24 | 192.168.30.1 | Fa0/5–6 |
 
-[View original topology and VLAN setup (PDF, page 2)](Netzwerkprojekt%20Abdullahi%20Nadir%20Mohamed.pdf#page=2)
+![Network topology in Cisco Packet Tracer](screenshots/01-network-topology.jpg)
 
-## 2. VLANs and switch ports
+*Figure 01 — Network topology in Cisco Packet Tracer.*
 
-I created three VLANs and assigned two access ports to each department. During configuration, I entered `switch port mode access` incorrectly, then corrected it to `switchport mode access`.
+## 2. Create VLANs and assign switch ports
 
-[View VLAN creation (page 2)](Netzwerkprojekt%20Abdullahi%20Nadir%20Mohamed.pdf#page=2) · [View switch port assignment (page 3)](Netzwerkprojekt%20Abdullahi%20Nadir%20Mohamed.pdf#page=3)
+I created VLANs 10, 20 and 30 on the switch to separate the three departments.
 
-## 3. Inter-VLAN routing
+![Creating the Management, Staff and Guests VLANs](screenshots/02-vlan-creation.jpg)
 
-I configured router subinterfaces using 802.1Q tags and the gateway addresses above. The router-facing link requires a trunk; the original screenshots do not show the trunk command itself.
+*Figure 02 — Creating the Management, Staff and Guests VLANs.*
 
-[View router subinterface configuration (page 4)](Netzwerkprojekt%20Abdullahi%20Nadir%20Mohamed.pdf#page=4)
+Next, I assigned two access ports to each VLAN. I corrected an invalid command from `switch port mode access` to `switchport mode access` and continued the configuration.
 
-## 4. DHCP
+![Assigning FastEthernet access ports to each VLAN](screenshots/03-switch-port-assignment.jpg)
 
-I created separate DHCP pools for each VLAN and enabled DHCP on the client PCs.
+*Figure 03 — Assigning FastEthernet access ports to each VLAN.*
 
-[View DHCP pools (page 4)](Netzwerkprojekt%20Abdullahi%20Nadir%20Mohamed.pdf#page=4) · [View client IP settings before DHCP (page 5)](Netzwerkprojekt%20Abdullahi%20Nadir%20Mohamed.pdf#page=5)
+## 3. Configure inter-VLAN routing
 
-### DHCP verification
+I configured router subinterfaces G0/0.10, G0/0.20 and G0/0.30 with 802.1Q tags and their gateway addresses. I enabled the physical G0/0 interface with `no shutdown`. The switch-to-router link requires a trunk; the screenshots do not show the switch trunk command itself.
 
-| Client | VLAN | Assigned IP address | Default gateway |
+![Router-on-a-Stick subinterface configuration](screenshots/04-router-configuration.jpg)
+
+*Figure 04 — Router-on-a-Stick subinterface configuration.*
+
+## 4. Configure DHCP
+
+I created a DHCP pool for each VLAN on the router so clients could receive an IP address and default gateway automatically.
+
+![Configuring DHCP pools on the router](screenshots/05-dhcp-configuration.jpg)
+
+*Figure 05 — Configuring DHCP pools on the router.*
+
+I opened Desktop > IP Configuration on PC1 and selected DHCP instead of entering an address manually.
+
+![Client IP configuration before requesting a DHCP address](screenshots/06-client-ip-configuration.jpg)
+
+*Figure 06 — Client IP configuration before requesting a DHCP address.*
+
+## 5. Verify DHCP address assignment
+
+| Client | VLAN | Assigned IP | Gateway |
 |---|---|---|---|
-| PC1 | 10 – Management | 192.168.10.11 | 192.168.10.1 |
-| PC3 | 20 – Staff | 192.168.20.11 | 192.168.20.1 |
-| PC6 | 30 – Guests | 192.168.30.3 | 192.168.30.1 |
+| PC1 | 10 | 192.168.10.11 | 192.168.10.1 |
+| PC3 | 20 | 192.168.20.11 | 192.168.20.1 |
+| PC6 | 30 | 192.168.30.3 | 192.168.30.1 |
 
-All three screenshots show successful DHCP requests. DNS is not configured in this lab.
+All three clients shown received addresses from the correct subnet, with mask 255.255.255.0. DNS was not configured for these clients.
 
-[Management and Staff clients (page 6)](Netzwerkprojekt%20Abdullahi%20Nadir%20Mohamed.pdf#page=6) · [Guest client (page 7)](Netzwerkprojekt%20Abdullahi%20Nadir%20Mohamed.pdf#page=7)
+![PC1 successfully receives its Management VLAN address](screenshots/07-management-dhcp.jpg)
 
-## 5. Verification
+*Figure 07 — PC1 successfully receives its Management VLAN address.*
 
-I checked representative client IP addresses using `ipconfig` to confirm that they belonged to the correct subnet.
+![PC3 successfully receives its Staff VLAN address](screenshots/08-staff-dhcp.jpg)
 
-[View IP address verification (page 8)](Netzwerkprojekt%20Abdullahi%20Nadir%20Mohamed.pdf#page=8)
+*Figure 08 — PC3 successfully receives its Staff VLAN address.*
 
-### Ping test
+![PC6 successfully receives its Guest VLAN address](screenshots/09-guest-dhcp.jpg)
 
-I tested communication between PC1 (Management, VLAN 10) and PC6 (Guests, VLAN 30). The first test from PC1 showed one lost packet out of four. I repeated the test and received all four replies. The reverse test from PC6 to PC1 also returned four replies (0% packet loss).
+*Figure 09 — PC6 successfully receives its Guest VLAN address.*
 
-[View ping test (page 9)](Netzwerkprojekt%20Abdullahi%20Nadir%20Mohamed.pdf#page=9)
+## 6. Verify IP settings and connectivity
 
-### Packet Tracer Simulation Mode
+I ran `ipconfig` on PC1 and PC6 to check their addresses, subnet masks and gateways.
 
-I sent an ICMP packet from PC1 to PC5 and followed it through the switch and router. The simulation showed the packet travelling from PC1 through Switch0, Router0 and Switch0 again to PC5. The final ICMP status was Successful.
+![Comparing IP settings on PC1 and PC6](screenshots/10-ip-verification.jpg)
 
-[View packet path (page 10)](Netzwerkprojekt%20Abdullahi%20Nadir%20Mohamed.pdf#page=10) · [View successful simulation (page 11)](Netzwerkprojekt%20Abdullahi%20Nadir%20Mohamed.pdf#page=11)
+*Figure 10 — Comparing IP settings on PC1 and PC6.*
 
-## 6. What I learned
+I then tested communication in both directions. The first ping from PC1 lost one of four packets. After repeating the test, all four replies were received. The reverse test also achieved 0% packet loss.
 
-I practised switching, routing, DHCP and network troubleshooting. VLANs separate broadcast domains but do not automatically block routed traffic. A future improvement is to configure ACLs to restrict Guest access to internal networks.
+![Successful inter-VLAN ping tests in both directions](screenshots/11-ping-test.jpg)
 
-This is a personal practice lab, not a production network or a claim of CCNA certification.
+*Figure 11 — Successful inter-VLAN ping tests in both directions.*
+
+## 7. Track packets in Simulation Mode
+
+I sent an ICMP packet from PC1 to PC5. The event list showed it travelling through Switch0, Router0 and Switch0 again before reaching PC5.
+
+![Tracking the ICMP packet through the switch and router](screenshots/12-packet-simulation.jpg)
+
+*Figure 12 — Tracking the ICMP packet through the switch and router.*
+
+![Successful ICMP simulation result from PC1 to PC5](screenshots/13-simulation-result.jpg)
+
+*Figure 13 — Successful ICMP simulation result from PC1 to PC5.*
+
+## 8. Results and lessons learned
+
+- Created three VLANs and assigned access ports.
+- Configured router subinterfaces and DHCP pools.
+- Verified automatic IP addresses and gateway settings.
+- Corrected a CLI syntax error and tested connectivity.
+- Followed ICMP traffic in Simulation Mode.
+
+I learned how switching, routing and IP addressing work together. VLANs separate broadcast domains but do not automatically block routed traffic. My next improvement would be to configure access control lists (ACLs) to restrict Guest access to internal networks.
+
+This is a personal practice lab.
