@@ -1,4 +1,4 @@
-# Cisco VLAN & DHCP Lab
+# Network Segmentation & Routing Lab
 
 **Abdullahi Nadir Mohamed**  
 Master of Cybersecurity (2022–2024), Üsküdar University, Istanbul  
